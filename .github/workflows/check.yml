@@ -1,0 +1,27 @@
+name: 실행 확인
+on:
+  push:
+    branches: [main]
+    paths: ['download/**', 'latest.json', '.github/workflows/check.yml']
+permissions:
+  contents: read
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: 맥 앱 풀기
+        if: runner.os == 'macOS'
+        run: |
+          ditto -x -k download/LiveSketchWorld-mac.zip app
+          codesign --verify --deep --strict --verbose=2 app/LiveSketchWorld.app
+          lipo -archs app/LiveSketchWorld.app/Contents/MacOS/LiveSketchWorld
+      - name: 켜고 끄기
+        run: node .github/check.mjs
