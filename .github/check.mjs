@@ -26,6 +26,8 @@ let c = await launch('http://127.0.0.1:3999/');
 const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 const sent = await fetch('http://127.0.0.1:3000/submit-coloring', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ dinoType: 'cat', imageData: png }) });
 if (!sent.ok || readdirSync(join(home, 'data', 'uploads')).length !== 1) { console.error('그림 저장 실패'); process.exit(1); }
+const opened = await fetch(panel + '/do/drawings', { method: 'POST', headers: { origin: panel } });
+if (!opened.ok || !(await (await fetch(panel)).text()).includes('아이들 그림 보기')) { console.error('그림 폴더 단추 실패', opened.status); process.exit(1); }
 await quit(c);
 await quit(await launch('http://127.0.0.1:1/'));             // 인터넷이 없을 때
 console.log('통과', process.platform, process.arch); process.exit(0);
