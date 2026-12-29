@@ -1,10 +1,10 @@
 {
- "version": "2.6.1",
+ "version": "2.6.2",
  "packs": [
   {
    "name": "code",
-   "sha256": "0c81abaf44c1b2835d7c0b28b4b05545f76690a527712bfff6ef02f26ea7a88b",
-   "size": 1020661
+   "sha256": "c798b4dd30c4fee90c547578ab891d6f9ef571ba210f3902334436f9381cb3a3",
+   "size": 1020773
   },
   {
    "name": "pages",

@@ -30,4 +30,18 @@ const opened = await fetch(panel + '/do/drawings', { method: 'POST', headers: { 
 if (!opened.ok || !(await (await fetch(panel)).text()).includes('아이들 그림 보기')) { console.error('그림 폴더 단추 실패', opened.status); process.exit(1); }
 await quit(c);
 await quit(await launch('http://127.0.0.1:1/'));             // 인터넷이 없을 때
+
+// 윈도우에서 더블클릭한 것처럼 켜기: 검은 창 없이 안내 창만 뜨고, 그 창을 닫으면 꺼져야 한다
+if (process.platform === 'win32') {
+  const { execFileSync } = await import('node:child_process'), ps = c => execFileSync('powershell', ['-NoProfile', '-Command', c], { encoding: 'utf8' });
+  spawn('cmd', ['/c', 'start', '', exe.replaceAll('/', '\\')], { stdio: 'ignore', env: { ...process.env, LSW_HOME: home, LSW_SOURCE: 'http://127.0.0.1:1/' } });
+  let s; for (let i = 0; i < 60 && s?.step !== 'ready'; i++) { await wait(1000); s = await fetch(panel + '/status').then(r => r.json()).catch(() => null); }
+  await wait(6000);
+  const titles = ps("Get-Process | Where-Object MainWindowTitle | ForEach-Object { $_.ProcessName + ' : ' + $_.MainWindowTitle }"); console.log('열린 창\n' + titles);
+  if (s?.step !== 'ready' || !/msedge.*라이브 스케치 월드|msedge/.test(titles) || /LiveSketchWorld :/.test(titles)) { console.error('창이 이상함', s); process.exit(1); }
+  ps("Get-Process msedge | Where-Object MainWindowTitle | ForEach-Object { $_.CloseMainWindow() }");
+  await wait(9000);
+  const left = ps("(Get-Process LiveSketchWorld -ErrorAction SilentlyContinue | Measure-Object).Count").trim(); console.log('창을 닫은 뒤 남은 프로그램', left);
+  if (left !== '0') process.exit(1);
+}
 console.log('통과', process.platform, process.arch); process.exit(0);
